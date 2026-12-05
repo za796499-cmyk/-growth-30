@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1520">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>30-Day Growth Challenge</title>
+<style>
+:root{
+  --ink:#0d1520;--deep:#142033;--raise:#1b2b44;--edge:#26364f;
+  --chalk:#e8eef7;--mute:#93a4bd;--teal:#7fd1c4;--amber:#f0b95a;--rose:#ff9d9d;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--chalk);font:16px/1.55 var(--sans);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:640px;margin:0 auto;padding:22px 16px 60px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--edge);background:var(--deep);border-radius:10px;padding:10px 14px;min-height:44px}
+button:active{background:var(--raise)}
+button.primary{background:var(--teal);color:#0b1d22;border-color:var(--teal);font-weight:700}
+button.danger{color:var(--rose)}
+button.quiet{min-height:36px;padding:6px 12px;font-size:14px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+.app{margin:0;color:var(--mute);font-size:14px}
+h1{font:600 clamp(44px,13vw,64px)/1 var(--serif);margin:6px 0 4px;letter-spacing:-.01em}
+.theme{font:italic 22px/1.3 var(--serif);margin:0;color:var(--teal)}
+.tagline{margin:10px 0 0;color:var(--mute);font-size:15px}
+
+.ribbon{display:flex;gap:6px;overflow-x:auto;margin:22px -16px 0;padding:6px 16px 10px;scroll-snap-type:x proximity;scrollbar-width:none}
+.ribbon::-webkit-scrollbar{display:none}
+.cell{flex:none;width:46px;min-height:0;padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:12px;scroll-snap-align:center;background:var(--deep)}
+.cell .n{font:600 16px/1 var(--serif)}
+.segs{display:flex;gap:2px}
+.segs i{width:5px;height:12px;border-radius:2px;background:var(--edge)}
+.segs i.on{background:var(--teal)}
+.cell.full{background:#16363a;border-color:#2c5d5a}
+.cell.today .n::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--amber);margin:4px auto -2px}
+.cell.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0 0;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge)}
+.stat{padding:14px 4px;text-align:center}
+.stat+.stat{border-left:1px solid var(--edge)}
+.stat strong{display:block;font:600 26px/1.1 var(--serif)}
+.stat span{color:var(--mute);font-size:13px}
+
+.navrow{display:flex;gap:8px;margin:18px 0 0}
+.navrow button{flex:1}
+.navrow .mid{flex:1.3}
+
+.daybox{margin-top:18px;background:var(--deep);border:1px solid var(--edge);border-radius:16px;padding:6px 16px 18px}
+.dayline{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 8px;color:var(--mute);font-size:14px}
+.bar{height:6px;background:var(--edge);border-radius:6px;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+
+.task{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--edge)}
+.task:last-child{border-bottom:0}
+.task input{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--teal)}
+.task label{flex:1;cursor:pointer}
+.tt{display:block;font-weight:650}
+.td{display:block;color:var(--mute);font-size:14px}
+.task.done .tt{text-decoration:line-through;color:var(--mute)}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.dur{color:var(--amber);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.side.run .dur{font-weight:700}
+
+.challenge{border-left:3px solid var(--amber);padding:4px 0 4px 14px;margin:8px 0 18px}
+.challenge strong{display:block;margin-bottom:2px}
+h2{font:600 20px/1.2 var(--serif);margin:0 0 4px}
+.muted{color:var(--mute);font-size:14px;margin:0 0 10px}
+textarea{width:100%;min-height:110px;resize:vertical;background:var(--ink);border:1px solid var(--edge);border-radius:12px;padding:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .primary{flex:1}
+
+.more{margin-top:28px}
+.more p{margin:0 0 12px}
+.small{color:var(--mute);font-size:13px}
+.field{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+input[type=date]{background:var(--deep);border:1px solid var(--edge);border-radius:10px;padding:9px 10px;min-height:44px;color-scheme:dark}
+footer{margin-top:24px;color:var(--mute);font-size:12px}
+
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--chalk);color:#0b1520;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="app">30-Day Growth Challenge</p>
+    <h1 id="dayTitle">Day 1</h1>
+    <p class="theme" id="dayTheme"></p>
+    <p class="tagline">Two hours a day. Four skills. One steadier, stronger you.</p>
+  </header>
+
+  <nav class="ribbon" id="ribbon" aria-label="Choose a day"></nav>
+
+  <section class="stats" aria-label="Your progress">
+    <div class="stat"><strong id="completedDays">0/30</strong><span>Days completed</span></div>
+    <div class="stat"><strong id="totalTasks">0%</strong><span>Blocks done</span></div>
+    <div class="stat"><strong id="streak">0</strong><span>Day streak</span></div>
+  </section>
+
+  <div class="navrow">
+    <button id="prev">Previous</button>
+    <button id="goToday" class="mid">Go to today</button>
+    <button id="next">Next</button>
+  </div>
+
+  <section class="daybox">
+    <div class="dayline"><span id="dayStatus">Not started</span><span id="dayPercent">0% complete</span></div>
+    <div class="bar"><b id="dayBar"></b></div>
+    <div id="tasks"></div>
+
+    <div class="challenge"><strong>Today's mini-challenge</strong><span id="challenge"></span></div>
+
+    <h2>Daily reflection</h2>
+    <p class="muted">What did I learn? What felt difficult? What will I improve tomorrow?</p>
+    <textarea id="notes" placeholder="Write a few honest lines..."></textarea>
+    <div class="actions">
+      <button class="primary" id="save">Save today's progress</button>
+      <button id="clearDay">Clear this day</button>
+    </div>
+  </section>
+
+  <section class="more">
+    <h2>How to use this challenge</h2>
+    <p class="muted">Complete the five blocks at a comfortable pace. Tap Start on a block to run its timer; it checks itself off when time is up. A missed day is not failure: continue with the next day instead of doubling up.</p>
+    <p class="small">Fitness note: warm up first, practise controlled shadowboxing and basic footwork, and stop if you feel pain, dizziness or unusual breathlessness. Avoid hard sparring without a qualified coach and protective equipment.</p>
+
+    <div class="field">
+      <label for="startDate">Challenge start date</label>
+      <input type="date" id="startDate">
+    </div>
+    <p class="small">Day 1 is this date. The app opens on today's day automatically.</p>
+
+    <div class="actions">
+      <button id="install" class="primary" hidden>Install app</button>
+      <button id="export">Export my progress</button>
+      <button id="importBtn">Import progress</button>
+      <input id="importFile" type="file" accept="application/json" hidden>
+      <button id="reset" class="danger">Reset all 30 days</button>
+    </div>
+    <p class="small" style="margin-top:12px">Progress is saved on this device. Export a backup before clearing browser data or switching phones.</p>
+  </section>
+  <footer>Made for steady progress, not perfection. Your two hours total 120 minutes.</footer>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const blocks=[
+ {id:"english",name:"English & public speaking",mins:20,desc:"Speak, listen, and explain ideas clearly."},
+ {id:"psych",name:"Psychology & understanding people",mins:20,desc:"Study behaviour, communication, empathy, and critical thinking."},
+ {id:"money",name:"Business & financial intelligence",mins:25,desc:"Build practical money, career, and business knowledge."},
+ {id:"fitness",name:"Fitness & boxing fundamentals",mins:35,desc:"Warm up, build strength, practise footwork and light shadowboxing."},
+ {id:"review",name:"Review, notes & planning",mins:20,desc:"Recall what you learned and choose one action for tomorrow."}
+];
+const themes=[
+"Build the foundation","Know yourself","Listen carefully","Speak with clarity","Understand habits",
+"Money basics","Build confidence","Read situations","Think critically","Consistency over intensity",
+"Career direction","Ask better questions","Emotional intelligence","Explain a complex idea","Budgeting basics",
+"Discipline and routines","Body language","Negotiation basics","Learn from feedback","Midpoint review",
+"Business models","Handling pressure","Persuasive communication","Risk and decision-making","Respectful boundaries",
+"Problem solving","Personal brand","Financial goals","Teach what you learned","Review and next steps"
+];
+const challenges=[
+"Record a one-minute introduction in English. Listen once and note one thing to improve.",
+"Write down three habits that help you and one habit you want to change.",
+"Have a conversation where your main goal is to listen without interrupting.",
+"Explain a topic you know in simple English for two minutes.",
+"Identify a cue, routine, and reward in one habit you want to build.",
+"Track every expense today, even small ones. No judgement, just data.",
+"Introduce yourself confidently and maintain relaxed, natural eye contact.",
+"Observe a conversation and notice tone, pace, and listening. Do not assume you can read minds.",
+"Write one belief you hold and list evidence for and against it.",
+"Complete the routine even if motivation is low; keep the effort sensible.",
+"Write down three roles or skills you could pursue and one next step for each.",
+"Ask someone a thoughtful follow-up question and listen to the full answer.",
+"Name an emotion you felt today and what triggered it.",
+"Explain one new thing you learned as if teaching a beginner.",
+"Create a simple weekly budget with needs, wants, and savings.",
+"Choose one small daily habit and attach it to an existing routine.",
+"Practise open posture and calm speaking for a short recorded introduction.",
+"Practise saying a respectful 'no' to an unreasonable request.",
+"Ask for one piece of constructive feedback and write what you will do with it.",
+"Review the first 19 days. What improved? What needs adjusting?",
+"Describe how one business creates value and earns money.",
+"Practise a calm response to a frustrating situation before reacting.",
+"Give a 2-minute talk with a clear opening, three points, and a conclusion.",
+"Write down the risks and possible downsides before making one decision.",
+"Identify one boundary that helps protect your time or energy.",
+"Choose a problem and write three possible solutions before choosing one.",
+"Write a short, truthful description of the skills you are developing.",
+"Set one realistic savings target and calculate a weekly amount.",
+"Teach someone one useful idea from this month, or record yourself teaching it.",
+"Review your progress and choose the three habits to continue next month."
+];
+
+const KEY="growthChallenge30_v1";
+const $=id=>document.getElementById(id);
+const blank=()=>({checks:{},notes:""});
+function ymd(d){const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.days)return o}catch(e){}return {days:{}}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast("Could not save. Storage may be full or blocked.")}}
+let data=load();
+if(!data.start){data.start=ymd(new Date());persist()}
+const dayData=i=>data.days[i]||(data.days[i]=blank());
+const countDone=d=>blocks.filter(b=>d.checks[b.id]).length;
+const isFull=i=>countDone(data.days[i]||blank())===blocks.length;
+
+function todayIdx(){
+  const diff=Math.round((Date.parse(ymd(new Date())+"T00:00")-Date.parse(data.start+"T00:00"))/864e5);
+  return Math.min(29,Math.max(0,diff));
+}
+let cur=todayIdx();
+let timer=null;
+
+let toastT;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2200)}
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+
+function renderRibbon(scroll){
+  const t=todayIdx();
+  $("ribbon").innerHTML=Array.from({length:30},(_,i)=>{
+    const n=countDone(data.days[i]||blank());
+    const segs=blocks.map((_,k)=>`<i class="${k<n?"on":""}"></i>`).join("");
+    return `<button class="cell${i===cur?" sel":""}${i===t?" today":""}${n===5?" full":""}" data-i="${i}" aria-label="Day ${i+1}, ${n} of 5 blocks done${i===t?", today":""}" ${i===cur?'aria-current="true"':""}><span class="n">${i+1}</span><span class="segs">${segs}</span></button>`;
+  }).join("");
+  if(scroll){const el=$("ribbon").querySelector(".sel");if(el)el.scrollIntoView({inline:"center",block:"nearest"})}
+}
+function renderTasks(){
+  const d=dayData(cur);
+  $("tasks").innerHTML=blocks.map(b=>{
+    const running=timer&&timer.id===b.id&&timer.day===cur;
+    return `<div class="task${d.checks[b.id]?" done":""}">
+      <input type="checkbox" id="c-${b.id}" data-id="${b.id}" ${d.checks[b.id]?"checked":""}>
+      <label for="c-${b.id}"><span class="tt">${b.name}</span><span class="td">${b.desc}</span></label>
+      <div class="side${running?" run":""}"><span class="dur" id="t-${b.id}">${running?fmt(timer.end-Date.now()):b.mins+" min"}</span>
+      <button class="quiet" data-timer="${b.id}" aria-label="${running?"Stop":"Start"} timer for ${b.name}">${running?"Stop":"Start"}</button></div>
+    </div>`}).join("");
+}
+function renderDay(){
+  const d=dayData(cur),n=countDone(d),pct=Math.round(n/blocks.length*100);
+  $("dayTitle").textContent="Day "+(cur+1);
+  $("dayTheme").textContent=themes[cur];
+  $("challenge").textContent=challenges[cur];
+  $("dayPercent").textContent=pct+"% complete";
+  $("dayBar").style.width=pct+"%";
+  $("dayStatus").textContent=n===5?"Completed":n?"In progress":"Not started";
+  $("notes").value=d.notes||"";
+  renderTasks();
+}
+function renderStats(){
+  let total=0,done=0;
+  for(let i=0;i<30;i++){const n=countDone(data.days[i]||blank());total+=n;if(n===5)done++}
+  $("completedDays").textContent=done+"/30";
+  $("totalTasks").textContent=Math.round(total/150*100)+"%";
+  let t=todayIdx(),i=isFull(t)?t:t-1,s=0;
+  for(;i>=0&&isFull(i);i--)s++;
+  $("streak").textContent=s;
+}
+function renderAll(scroll){renderDay();renderRibbon(scroll);renderStats();$("startDate").value=data.start}
+function go(i,scroll=true){cur=Math.min(29,Math.max(0,i));renderAll(scroll)}
+
+/* events */
+$("ribbon").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)go(+b.dataset.i,false)});
+$("prev").onclick=()=>go(cur-1);
+$("next").onclick=()=>go(cur+1);
+$("goToday").onclick=()=>go(todayIdx());
+$("tasks").addEventListener("change",e=>{
+  const id=e.target.dataset.id;if(!id)return;
+  dayData(cur).checks[id]=e.target.checked;persist();renderAll(false);
+});
+$("tasks").addEventListener("click",e=>{
+  const b=e.target.closest("[data-timer]");if(!b)return;
+  const id=b.dataset.timer;
+  if(timer&&timer.id===id&&timer.day===cur){timer=null}
+  else{const blk=blocks.find(x=>x.id===id);timer={id,day:cur,end:Date.now()+blk.mins*60000};toast(blk.mins+"-minute timer started")}
+  renderTasks();
+});
+setInterval(()=>{
+  if(!timer)return;
+  const left=timer.end-Date.now();
+  if(left<=0){
+    const t=timer;timer=null;
+    dayData(t.day).checks[t.id]=true;persist();
+    if(navigator.vibrate)navigator.vibrate([250,120,250]);
+    toast("Time is up. Block complete.");
+    renderAll(false);return;
+  }
+  if(timer.day===cur){const el=$("t-"+timer.id);if(el)el.textContent=fmt(left)}
+},500);
+
+let noteT;
+$("notes").addEventListener("input",()=>{
+  dayData(cur).notes=$("notes").value;
+  clearTimeout(noteT);noteT=setTimeout(persist,400);
+});
+$("save").onclick=()=>{dayData(cur).notes=$("notes").value;persist();renderAll(false);toast("Progress saved")};
+$("clearDay").onclick=()=>{
+  if(confirm("Clear checkboxes and notes for this day?")){
+    if(timer&&timer.day===cur)timer=null;
+    data.days[cur]=blank();persist();renderAll(false);toast("Day cleared");
+  }
+};
+$("startDate").onchange=e=>{
+  if(!e.target.value)return;
+  data.start=e.target.value;persist();go(todayIdx());toast("Start date updated");
+};
+$("export").onclick=()=>{
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="30-day-growth-progress.json";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const o=JSON.parse(await f.text());
+    if(!o||typeof o.days!=="object")throw Error();
+    data={days:o.days,start:o.start||data.start};persist();go(todayIdx());toast("Progress imported");
+  }catch(err){alert("That file is not a valid progress backup. Choose a file you exported from this app.")}
+  e.target.value="";
+};
+$("reset").onclick=()=>{
+  if(confirm("Permanently reset all 30 days on this device? Export a backup first if you need one.")){
+    timer=null;data={days:{},start:ymd(new Date())};persist();go(0);toast("All days reset");
+  }
+};
+
+/* install + offline */
+let deferred=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("install").hidden=false});
+$("install").onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$("install").hidden=true};
+window.addEventListener("appinstalled",()=>{$("install").hidden=true;toast("App installed")});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){renderStats();renderRibbon(false)}});
+
+renderAll(true);
+</script>
+</body>
+</html>

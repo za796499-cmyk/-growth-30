@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>30-Day Growth Challenge</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263c;--text:#edf3ff;--muted:#9fb0c9;--line:#2a3a54;--accent:#8bd3c7;--accent2:#f4c978;--danger:#ff9d9d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b2d,#09101c 65%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:920px;margin:auto;padding:22px 16px 50px}.top{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.12;margin:0}.sub{color:var(--muted);margin:8px 0 0}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--accent);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.stat,.card{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:18px;padding:16px}
+.stat strong{display:block;font-size:25px}.stat span{color:var(--muted);font-size:13px}
+.progress{height:9px;background:#26354c;border-radius:20px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#b7e8b1);transition:width .2s}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}
+button,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 13px}
+button{cursor:pointer}button.primary{background:var(--accent);color:#10212a;border:0;font-weight:700}button:hover{filter:brightness(1.1)}
+select{max-width:100%}.dayhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h2{font-size:21px;margin:0}h3{font-size:16px;margin:0 0 5px}.muted{color:var(--muted);font-size:14px}
+.task{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);align-items:flex-start}.task:last-child{border:0}
+input[type=checkbox]{width:21px;height:21px;accent-color:var(--accent);margin-top:3px;flex:none}
+.task label{flex:1;cursor:pointer}.task.done label .tasktitle{text-decoration:line-through;color:var(--muted)}
+.tasktitle{font-weight:650}.duration{color:var(--accent2);font-size:13px;white-space:nowrap}
+textarea{width:100%;min-height:100px;resize:vertical;background:#0c1626;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+.prompt{background:#0d192a;border-left:3px solid var(--accent2);padding:12px 14px;border-radius:8px;margin:12px 0;color:#dce7f8}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.small{font-size:12px;color:var(--muted)}
+footer{color:var(--muted);font-size:12px;margin-top:20px}
+@media(max-width:560px){.grid{grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:11px}.stat strong{font-size:20px}.wrap{padding:18px 12px 36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>30-Day Growth Challenge</h1><p class="sub">Two hours a day. Four skills. One steadier, stronger you.</p></div>
+    <div class="pill">PERSONAL DEVELOPMENT</div>
+  </div>
+
+  <div class="grid">
+    <div class="stat"><strong id="completedDays">0/30</strong><span>Days completed</span></div>
+    <div class="stat"><strong id="totalTasks">0%</strong><span>Overall routine progress</span></div>
+    <div class="stat"><strong id="streak">0</strong><span>Current streak</span></div>
+  </div>
+  <div class="progress"><div class="bar" id="overallBar"></div></div>
+
+  <div class="controls">
+    <button id="prev">← Previous</button>
+    <select id="daySelect" aria-label="Choose day"></select>
+    <button id="next">Next →</button>
+    <span class="pill" id="dayStatus">Not started</span>
+  </div>
+
+  <section class="card">
+    <div class="dayhead">
+      <div><h2 id="dayTitle">Day 1</h2><div class="muted" id="dayTheme">Build the foundation</div></div>
+      <div class="pill" id="dayPercent">0% complete</div>
+    </div>
+    <div class="progress"><div class="bar" id="dayBar"></div></div>
+    <div id="tasks"></div>
+    <div class="prompt"><strong>Today's mini-challenge</strong><div id="challenge"></div></div>
+    <h3>Daily reflection</h3>
+    <p class="muted">What did I learn? What felt difficult? What will I improve tomorrow?</p>
+    <textarea id="notes" placeholder="Write a few honest lines..."></textarea>
+    <div class="actions">
+      <button class="primary" id="save">Save today's progress</button>
+      <button id="clearDay">Clear this day</button>
+    </div>
+    <p class="small" id="saveMsg" aria-live="polite"></p>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <h3>How to use this challenge</h3>
+    <p class="muted">Complete the five blocks below at a comfortable pace. A missed day is not failure: continue with the next day rather than trying to punish yourself with double sessions.</p>
+    <p class="small">Fitness note: warm up first, practise controlled shadowboxing and basic footwork, and stop if you feel pain, dizziness or unusual breathlessness. Avoid hard sparring without a qualified coach and protective equipment.</p>
+    <div class="actions">
+      <button id="export">Export my progress</button>
+      <button id="importBtn">Import progress</button>
+      <input id="importFile" type="file" accept="application/json" hidden>
+      <button id="reset" style="color:var(--danger)">Reset all 30 days</button>
+    </div>
+    <p class="small">Progress is saved in this browser on this device. Export a backup before clearing browser data or moving to another device.</p>
+  </section>
+  <footer>Made for steady progress, not perfection. Your two hours total 120 minutes.</footer>
+</div>
+<script>
+const blocks = [
+ {id:"english",name:"English & public speaking",mins:20,desc:"Speak, listen, and explain ideas clearly."},
+ {id:"psych",name:"Psychology & understanding people",mins:20,desc:"Study behaviour, communication, empathy, and critical thinking."},
+ {id:"money",name:"Business & financial intelligence",mins:25,desc:"Build practical money, career, and business knowledge."},
+ {id:"fitness",name:"Fitness & boxing fundamentals",mins:35,desc:"Warm up, build strength, practise footwork and light shadowboxing."},
+ {id:"review",name:"Review, notes & planning",mins:20,desc:"Recall what you learned and choose one action for tomorrow."}
+];
+const themes=[
+"Build the foundation","Know yourself","Listen carefully","Speak with clarity","Understand habits",
+"Money basics","Build confidence","Read situations","Think critically","Consistency over intensity",
+"Career direction","Ask better questions","Emotional intelligence","Explain a complex idea","Budgeting basics",
+"Discipline and routines","Body language","Negotiation basics","Learn from feedback","Midpoint review",
+"Business models","Handling pressure","Persuasive communication","Risk and decision-making","Respectful boundaries",
+"Problem solving","Personal brand","Financial goals","Teach what you learned","Review and next steps"
+];
+const challenges=[
+"Record a one-minute introduction in English. Listen once and note one thing to improve.",
+"Write down three habits that help you and one habit you want to change.",
+"Have a conversation where your main goal is to listen without interrupting.",
+"Explain a topic you know in simple English for two minutes.",
+"Identify a cue, routine, and reward in one habit you want to build.",
+"Track every expense today, even small ones. No judgement, just data.",
+"Introduce yourself confidently and maintain relaxed, natural eye contact.",
+"Observe a conversation and notice tone, pace, and listening. Do not assume you can read minds.",
+"Write one belief you hold and list evidence for and against it.",
+"Complete the routine even if motivation is low; keep the effort sensible.",
+"Write down three roles or skills you could pursue and one next step for each.",
+"Ask someone a thoughtful follow-up question and listen to the full answer.",
+"Name an emotion you felt today and what triggered it.",
+"Explain one new thing you learned as if teaching a beginner.",
+"Create a simple weekly budget with needs, wants, and savings.",
+"Choose one small daily habit and attach it to an existing routine.",
+"Practise open posture and calm speaking for a short recorded introduction.",
+"Practise saying a respectful 'no' to an unreasonable request.",
+"Ask for one piece of constructive feedback and write what you will do with it.",
+"Review the first 19 days. What improved? What needs adjusting?",
+"Describe how one business creates value and earns money.",
+"Practise a calm response to a frustrating situation before reacting.",
+"Give a 2-minute talk with a clear opening, three points, and a conclusion.",
+"Write down the risks and possible downsides before making one decision.",
+"Identify one boundary that helps protect your time or energy.",
+"Choose a problem and write three possible solutions before choosing one.",
+"Write a short, truthful description of the skills you are developing.",
+"Set one realistic savings target and calculate a weekly amount.",
+"Teach someone one useful idea from this month, or record yourself teaching it.",
+"Review your progress and choose the three habits to continue next month."
+];
+const KEY="growthChallenge30_v1";
+let data=load();
+let current=0;
+function blankDay(){return {checks:{},notes:""}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{days:{}}}catch(e){return {days:{}}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+function dayData(i){if(!data.days[i])data.days[i]=blankDay();return data.days[i]}
+function countDone(d){return blocks.filter(b=>d.checks[b.id]).length}
+function render(){
+ const d=dayData(current),done=countDone(d),pct=Math.round(done/blocks.length*100);
+ document.getElementById("daySelect").value=current;
+ document.getElementById("dayTitle").textContent=`Day ${current+1}`;
+ document.getElementById("dayTheme").textContent=themes[current];
+ document.getElementById("challenge").textContent=challenges[current];
+ document.getElementById("dayPercent").textContent=pct+"% complete";
+ document.getElementById("dayBar").style.width=pct+"%";
+ document.getElementById("dayStatus").textContent=done===5?"Completed":done?"In progress":"Not started";
+ document.getElementById("notes").value=d.notes||"";
+ document.getElementById("tasks").innerHTML=blocks.map(b=>`
+  <div class="task ${d.checks[b.id]?'done':''}">
+   <input type="checkbox" id="${b.id}" ${d.checks[b.id]?'checked':''} aria-label="Complete ${b.name}">
+   <label for="${b.id}"><div class="tasktitle">${b.name}</div><div class="muted">${b.desc}</div></label>
+   <span class="duration">${b.mins} min</span>
+  </div>`).join("");
+ blocks.forEach(b=>document.getElementById(b.id).addEventListener("change",e=>{
+   dayData(current).checks[b.id]=e.target.checked;persist();render();
+ }));
+ updateStats();
+}
+function updateStats(){
+ let total=0,doneDays=0;
+ for(let i=0;i<30;i++){let d=data.days[i]||blankDay();let n=countDone(d);total+=n;if(n===5)doneDays++;}
+ let pct=Math.round(total/(30*5)*100);
+ document.getElementById("completedDays").textContent=doneDays+"/30";
+ document.getElementById("totalTasks").textContent=pct+"%";
+ document.getElementById("overallBar").style.width=pct+"%";
+ let streak=0;
+ for(let i=29;i>=0;i--){if(countDone(data.days[i]||blankDay())===5)streak++;else break;}
+ document.getElementById("streak").textContent=streak;
+}
+const sel=document.getElementById("daySelect");
+for(let i=0;i<30;i++){let o=document.createElement("option");o.value=i;o.textContent="Day "+(i+1);sel.appendChild(o)}
+sel.addEventListener("change",()=>{current=+sel.value;render()});
+document.getElementById("prev").onclick=()=>{current=Math.max(0,current-1);render()};
+document.getElementById("next").onclick=()=>{current=Math.min(29,current+1);render()};
+document.getElementById("save").onclick=()=>{dayData(current).notes=document.getElementById("notes").value;persist();document.getElementById("saveMsg").textContent="Saved on this device.";updateStats()};
+document.getElementById("notes").addEventListener("input",()=>{dayData(current).notes=document.getElementById("notes").value;persist()});
+document.getElementById("clearDay").onclick=()=>{if(confirm("Clear checkboxes and notes for this day?")){data.days[current]=blankDay();persist();render();document.getElementById("saveMsg").textContent="This day was cleared."}};
+document.getElementById("export").onclick=()=>{
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="30-day-growth-progress.json";a.click();URL.revokeObjectURL(a.href);
+};
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const obj=JSON.parse(await f.text());if(!obj.days)throw Error();data=obj;persist();render();alert("Progress imported.");}
+ catch(err){alert("That file does not look like a valid progress backup.");}
+ e.target.value="";
+};
+document.getElementById("reset").onclick=()=>{if(confirm("Permanently reset all 30 days on this browser? Export a backup first if needed.")){data={days:{}};persist();current=0;render()}};
+render();
+</script>
+</body>
+</html>
